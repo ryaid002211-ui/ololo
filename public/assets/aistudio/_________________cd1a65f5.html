@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الإداري برو للقات</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            background: linear-gradient(180deg, #ffffff 0%, #f4f8f6 65%, #e9f1ed 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            color: #0d3b2e;
+            position: relative;
+        }
+
+        /* لمسة علوية خفيفة تتماشى مع الواجهة الداخلية */
+        .top-accent {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, #0d3b2e, #1b5e4a, #b88b1e);
+        }
+
+        .splash-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            z-index: 2;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .logo-wrapper {
+            width: 148px;
+            height: 148px;
+            border-radius: 36px;
+            background: linear-gradient(145deg, #1b634e 0%, #0d3b2e 60%, #07221a 100%);
+            border: 2px solid #c99e2e;
+            box-shadow: 0 16px 34px rgba(13, 59, 46, 0.18);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 24px;
+            opacity: 0;
+            transform: scale(0.8);
+            animation: logoPop 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .logo-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .logo-svg {
+            width: 100%;
+            height: 100%;
+            display: none;
+        }
+
+        .logo-wrapper.fallback .logo-svg {
+            display: block;
+        }
+
+        .app-title {
+            font-size: 29px;
+            font-weight: 800;
+            color: #0d3b2e;
+            opacity: 0;
+            transform: translateY(16px);
+            animation: fadeUp 0.75s ease forwards 0.3s;
+        }
+
+        .app-title span {
+            color: #9e7414;
+        }
+
+        .app-subtitle {
+            font-size: 14px;
+            color: #46635a;
+            margin-top: 8px;
+            font-weight: 600;
+            opacity: 0;
+            transform: translateY(12px);
+            animation: fadeUp 0.75s ease forwards 0.5s;
+        }
+
+        .flow-tag {
+            margin-top: 18px;
+            padding: 7px 16px;
+            border-radius: 20px;
+            background: #edf5f1;
+            border: 1px solid #c8dcd2;
+            font-size: 12px;
+            color: #144d3c;
+            font-weight: 600;
+            opacity: 0;
+            transform: translateY(12px);
+            animation: fadeUp 0.75s ease forwards 0.7s;
+        }
+
+        .loader-section {
+            width: 68%;
+            max-width: 245px;
+            margin-top: 36px;
+            opacity: 0;
+            animation: fadeIn 0.6s ease forwards 0.85s;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 5px;
+            background: #dce7e2;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #0d3b2e, #1f7a5c, #c99e2e);
+            border-radius: 10px;
+            animation: loadProgress 3s ease-in-out forwards 0.85s;
+        }
+
+        .loading-text {
+            font-size: 11px;
+            color: #5b756d;
+            margin-top: 8px;
+        }
+
+        .footer {
+            padding: 20px;
+            text-align: center;
+            z-index: 2;
+            opacity: 0;
+            animation: fadeIn 0.8s ease forwards 1s;
+        }
+
+        .footer-dev {
+            font-size: 12px;
+            color: #0d3b2e;
+            font-weight: 700;
+        }
+
+        .footer-engineer {
+            font-size: 11px;
+            color: #4f6961;
+            margin-top: 2px;
+        }
+
+        .footer-version {
+            font-size: 10px;
+            color: #829891;
+            margin-top: 3px;
+        }
+
+        @keyframes logoPop {
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes fadeUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        @keyframes loadProgress {
+            0% { width: 0%; }
+            45% { width: 58%; }
+            80% { width: 88%; }
+            100% { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-accent"></div>
+
+    <div class="splash-container">
+        <div class="logo-wrapper" id="logoWrapper">
+            <img src="app_icon.png" alt="شعار الإداري برو للقات" onerror="this.style.display='none'; document.getElementById('logoWrapper').classList.add('fallback');">
+
+            <svg class="logo-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#f7dc84"/>
+                        <stop offset="50%" stop-color="#d4af37"/>
+                        <stop offset="100%" stop-color="#9d781b"/>
+                    </linearGradient>
+                    <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#7bc96f"/>
+                        <stop offset="100%" stop-color="#2c7a4b"/>
+                    </linearGradient>
+                </defs>
+                <rect x="64" y="88" width="14" height="36" rx="3" fill="url(#goldGrad)" opacity="0.85"/>
+                <rect x="86" y="72" width="14" height="52" rx="3" fill="url(#goldGrad)" opacity="0.92"/>
+                <rect x="108" y="82" width="14" height="42" rx="3" fill="url(#goldGrad)" opacity="0.88"/>
+                <path d="M54 96 L92 60 L114 78 L148 40" stroke="url(#goldGrad)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                <polygon points="154,34 128,39 149,58" fill="url(#goldGrad)"/>
+                <line x1="138" y1="74" x2="138" y2="132" stroke="url(#goldGrad)" stroke-width="6" stroke-linecap="round"/>
+                <line x1="112" y1="86" x2="164" y2="86" stroke="url(#goldGrad)" stroke-width="5" stroke-linecap="round"/>
+                <rect x="122" y="130" width="32" height="7" rx="3" fill="url(#goldGrad)"/>
+                <path d="M112 86 L101 112 H123 Z" fill="url(#goldGrad)" opacity="0.9"/>
+                <path d="M164 86 L153 112 H175 Z" fill="url(#goldGrad)" opacity="0.9"/>
+                <path d="M62 132 C42 96, 56 58, 86 44 C88 82, 82 114, 62 132 Z" fill="url(#leafGrad)"/>
+                <path d="M50 132 C62 114, 92 112, 112 126 C92 140, 68 142, 50 132 Z" fill="url(#leafGrad)"/>
+                <path d="M62 132 L78 66" stroke="#d9f2d0" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+                <rect x="114" y="118" width="52" height="22" rx="11" fill="url(#goldGrad)"/>
+                <text x="140" y="133" text-anchor="middle" font-size="12" font-weight="900" fill="#07221a">PRO</text>
+                <text x="100" y="166" text-anchor="middle" font-size="18" font-weight="800" fill="#f4d06f">الإداري برو</text>
+                <text x="100" y="185" text-anchor="middle" font-size="12" font-weight="700" fill="#cde3dc">للقات</text>
+            </svg>
+        </div>
+
+        <h1 class="app-title">الإداري <span>برو</span> للقات</h1>
+        <p class="app-subtitle">نظام إدارة وحسابات القات (شمال - جنوب)</p>
+
+        <div class="flow-tag">
+            الشراء من الرعية شمالاً ⇄ البيع والصرافين جنوباً
+        </div>
+
+        <div class="loader-section">
+            <div class="progress-bar">
+                <div class="progress-fill"></div>
+            </div>
+            <div class="loading-text" id="statusText">جاري تهيئة النظام والحسابات...</div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <div class="footer-dev">تطوير وإدارة: اليافعي سوفت</div>
+        <div class="footer-engineer">مهندس برمجيات: رياض اليافعي</div>
+        <div class="footer-version">الإصدار 2.5 - برو</div>
+    </div>
+
+    <script>
+        const statusText = document.getElementById('statusText');
+
+        setTimeout(() => {
+            statusText.textContent = "جاري تحميل بيانات الصرافين والموردين...";
+        }, 1400);
+
+        setTimeout(() => {
+            statusText.textContent = "جاهز للعمل!";
+        }, 3200);
+
+        setTimeout(() => {
+            // window.location.href = "index.html";
+        }, 4000);
+    </script>
+
+</body>
+</html>
