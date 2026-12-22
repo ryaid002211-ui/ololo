@@ -438,7 +438,7 @@ fun PurchasesScreen(onBack: () -> Unit) {
                             itm.stock[target.wh] = round2(max(0.0, (itm.stock[target.wh] ?: 0.0) - q))
                         }
                         val supName = st.suppliers.find { it.id == target.supplierId }?.name ?: "نقدي"
-                        st.purchaseReturns.add(PurchaseReturn(retId, todayIso(), target.ref, supName, total, debtPart = total, cashPart = 0.0, items = listOf(PurchaseReturnItem(target.itemId, q, target.cost))))
+                        st.purchaseReturns.add(PurchaseReturn(retId.toLongOrNull() ?: System.currentTimeMillis(), todayIso(), target.ref, supName, total, debtPart = total, cashPart = 0.0, items = mutableListOf(PurchaseReturnItem(target.itemId, q, target.cost))))
                         target.supplierId?.let { sid ->
                             st.suppliers.find { it.id == sid }?.let { sup ->
                                 sup.balance = round2(sup.balance - total)

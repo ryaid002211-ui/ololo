@@ -325,7 +325,6 @@ object YafaceJsonCodec {
                 }
                 add(DayGroup(g.optString("id"), g.optString("name"), g.optString("start"), g.optString("end"), ids))
             }
-            if (isEmpty()) add(DayGroup("dg-general", "الأيام العامة"))
         }
         val warehouses = mutableListOf<WarehouseDay>().apply {
             val arr = obj.optJSONArray("warehouses")
@@ -337,11 +336,10 @@ object YafaceJsonCodec {
                         name = w.optString("name", "يوم ${i + 1}"),
                         date = w.optString("date", todayIso()),
                         location = w.optString("location", "الرئيسي"),
-                        groupId = w.optString("groupId", dayGroups.first().id)
+                        groupId = w.optString("groupId", dayGroups.firstOrNull()?.id ?: "")
                     )
                 )
             }
-            if (isEmpty()) add(WarehouseDay(1L, "اليوم الرئيسي", todayIso(), "الرئيسي", dayGroups.first().id))
         }
         val items = mutableListOf<StoreItem>().apply {
             val arr = obj.optJSONArray("items")
@@ -375,17 +373,17 @@ object YafaceJsonCodec {
             val arr = obj.optJSONArray("itemGroups")
             if (arr != null) for (i in 0 until arr.length()) {
                 val g = arr.optJSONObject(i) ?: continue
-                add(ItemGroup(g.optString("id"), g.optString("name"), g.optString("unit", "حبة")))
+                add(ItemGroup(g.optLong("id", i + 1L), g.optString("name"), g.optString("unit", "حبة")))
             }
         }
-        val customerFolders = decodeFolders(obj.optJSONArray("customerFolders"), "cus-general", "العملاء")
-        val supplierFolders = decodeFolders(obj.optJSONArray("supplierFolders"), "sup-general", "الموردون")
-        val expenseOwnerFolders = decodeFolders(obj.optJSONArray("expenseOwnerFolders"), "eo-general", "العمال والمواد")
-        val rentOwnerFolders = decodeFolders(obj.optJSONArray("rentOwnerFolders"), "ro-general", "اجارات الخرج")
-        val customers = decodeAccounts(obj.optJSONArray("customers"), customerFolders.first().id)
-        val suppliers = decodeAccounts(obj.optJSONArray("suppliers"), supplierFolders.first().id)
-        val expenseOwners = decodeAccounts(obj.optJSONArray("expenseOwners"), expenseOwnerFolders.first().id)
-        val rentOwners = decodeAccounts(obj.optJSONArray("rentOwners"), rentOwnerFolders.first().id)
+        val customerFolders = decodeFolders(obj.optJSONArray("customerFolders"), "", "")
+        val supplierFolders = decodeFolders(obj.optJSONArray("supplierFolders"), "", "")
+        val expenseOwnerFolders = decodeFolders(obj.optJSONArray("expenseOwnerFolders"), "", "")
+        val rentOwnerFolders = decodeFolders(obj.optJSONArray("rentOwnerFolders"), "", "")
+        val customers = decodeAccounts(obj.optJSONArray("customers"), customerFolders.firstOrNull()?.id ?: "")
+        val suppliers = decodeAccounts(obj.optJSONArray("suppliers"), supplierFolders.firstOrNull()?.id ?: "")
+        val expenseOwners = decodeAccounts(obj.optJSONArray("expenseOwners"), expenseOwnerFolders.firstOrNull()?.id ?: "")
+        val rentOwners = decodeAccounts(obj.optJSONArray("rentOwners"), rentOwnerFolders.firstOrNull()?.id ?: "")
         val cashboxes = mutableListOf<Cashbox>().apply {
             val arr = obj.optJSONArray("cashboxes")
             if (arr != null) for (i in 0 until arr.length()) {
@@ -524,7 +522,7 @@ object YafaceJsonCodec {
                 }
                 add(
                     PurchaseReturn(
-                        r.optString("id"), r.optString("date"), r.optString("ref"),
+                        r.optLong("id", i + 1L), r.optString("date"), r.optString("ref"),
                         r.optString("supplier"), r.optDouble("total"),
                         r.optDouble("debtPart"), r.optDouble("cashPart"), its
                     )
@@ -549,16 +547,15 @@ object YafaceJsonCodec {
             val arr = obj.optJSONArray("expiryLosses")
             if (arr != null) for (i in 0 until arr.length()) {
                 val l = arr.optJSONObject(i) ?: continue
-                add(ExpiryLoss(l.optString("id"), l.optString("date"), l.optLong("itemId"), l.optString("itemName"), l.optLong("wh"), l.optDouble("qty"), l.optDouble("cost"), l.optDouble("amount"), l.optString("note")))
+                add(ExpiryLoss(l.optLong("id", i + 1L), l.optString("date"), l.optLong("itemId"), l.optString("itemName"), l.optLong("wh"), l.optDouble("qty"), l.optDouble("cost"), l.optDouble("amount"), l.optString("note")))
             }
         }
         val expenseAccounts = mutableListOf<ExpenseAccount>().apply {
             val arr = obj.optJSONArray("expenseAccounts")
             if (arr != null) for (i in 0 until arr.length()) {
                 val a = arr.optJSONObject(i) ?: continue
-                add(ExpenseAccount(a.optLong("id"), a.optString("name"), if (a.has("fixed")) a.optString("fixed") else null))
+                add(ExpenseAccount(a.optLong("id"), a.optString("name"), a.optString("fixed", "")))
             }
-            if (isEmpty()) addAll(seed.expenseAccounts)
             if (none { it.fixed == "fx" }) add(ExpenseAccount(900001L, "حساب تنقيص من حسابات الرعيه", "fx"))
             if (none { it.fixed == "expired" }) add(ExpenseAccount(900002L, "بضايع انتهت الصلاحية", "expired"))
         }
@@ -586,28 +583,40 @@ object YafaceJsonCodec {
             val arr = obj.optJSONArray("operatingExpenses")
             if (arr != null) for (i in 0 until arr.length()) {
                 val e = arr.optJSONObject(i) ?: continue
-                add(OperatingExpense(e.optString("id"), e.optString("date"), e.optLong("accountId", 5L), e.optString("category"), e.optDouble("amount"), e.optLong("boxId"), e.optString("beneficiary"), e.optString("ref"), e.optString("note")))
+                add(
+                    OperatingExpense(
+                        id = e.optLong("id", i + 1L),
+                        date = e.optString("date"),
+                        accountId = e.optLong("accountId", 5L),
+                        amount = e.optDouble("amount", 0.0),
+                        boxId = e.optLong("boxId", 1L),
+                        beneficiary = e.optString("beneficiary"),
+                        ref = e.optString("ref"),
+                        note = e.optString("note"),
+                        category = e.optString("category")
+                    )
+                )
             }
         }
         val supplierPayments = mutableListOf<SupplierPayment>().apply {
             val arr = obj.optJSONArray("supplierPayments")
             if (arr != null) for (i in 0 until arr.length()) {
                 val p = arr.optJSONObject(i) ?: continue
-                add(SupplierPayment(p.optString("id"), p.optString("date"), p.optLong("supplierId"), p.optDouble("amount"), p.optLong("boxId"), p.optString("note")))
+                add(SupplierPayment(p.optLong("id", i + 1L), p.optString("date"), p.optLong("supplierId"), p.optDouble("amount"), p.optLong("boxId"), p.optString("note")))
             }
         }
         val backupHistory = mutableListOf<BackupEntry>().apply {
             val arr = obj.optJSONArray("backupHistory")
             if (arr != null) for (i in 0 until arr.length()) {
                 val b = arr.optJSONObject(i) ?: continue
-                add(BackupEntry(b.optString("date"), b.optInt("sizeBytes"), b.optString("label")))
+                add(BackupEntry(b.optString("date"), b.optLong("sizeBytes", 0L), b.optString("label")))
             }
         }
         val trashItems = mutableListOf<TrashEntry>().apply {
             val arr = obj.optJSONArray("trashItems")
             if (arr != null) for (i in 0 until arr.length()) {
                 val t = arr.optJSONObject(i) ?: continue
-                add(TrashEntry(t.optString("id"), t.optString("date"), t.optString("kind"), t.optString("title")))
+                add(TrashEntry(t.optLong("id", i + 1L), t.optString("date"), t.optString("kind"), t.optString("title")))
             }
         }
         return YafaceStore(
@@ -720,7 +729,7 @@ object YafaceJsonCodec {
         profileNote = o.optString("profileNote"),
         currency = o.optString("currency", "ريال يمني"),
         southCurrency = o.optString("southCurrency"),
-        opening = o.optDouble("opening", 0.0),
+        opening = o.optBoolean("opening", true),
         negative = o.optBoolean("negative", false),
         language = o.optString("language", "ar"),
         themeColor = o.optString("themeColor", "#07549B"),
@@ -786,9 +795,12 @@ object YafaceJsonCodec {
         mutableListOf<Folder>().apply {
             if (arr != null) for (i in 0 until arr.length()) {
                 val f = arr.optJSONObject(i) ?: continue
-                add(Folder(f.optString("id"), f.optString("name")))
+                val id = f.optString("id").trim()
+                val name = f.optString("name").trim()
+                if (id.isNotEmpty() || name.isNotEmpty()) {
+                    add(Folder(id, name))
+                }
             }
-            if (isEmpty()) add(Folder(defaultId, defaultName))
         }
 
     private fun encodeAccounts(list: List<Account>): JSONArray = JSONArray().apply {
@@ -838,7 +850,6 @@ object YafaceJsonCodec {
                     a.dayInvoices.forEach { d ->
                         put(
                             JSONObject()
-                                .put("id", d.id)
                                 .put("date", d.date)
                                 .put("qty", d.qty)
                                 .put("buy", d.buy)
@@ -900,7 +911,6 @@ object YafaceJsonCodec {
                         val d = da.optJSONObject(j) ?: continue
                         dayInvoices.add(
                             DayInvoice(
-                                id = d.optString("id"),
                                 date = d.optString("date"),
                                 qty = d.optDouble("qty", 0.0),
                                 buy = d.optDouble("buy", 0.0),

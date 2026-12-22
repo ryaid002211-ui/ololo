@@ -355,7 +355,11 @@ private fun YafaceAppShell(toastMsg: String?) {
                     "warehouses" -> WarehousesScreen(onBack = { navigate("dashboard") })
                     "items" -> ItemsScreen(onBack = { navigate("dashboard") })
                     "transfers" -> TransfersScreen(onBack = { navigate("dashboard") })
-                    "reports" -> ReportsScreen(onBack = { navigate("dashboard") })
+                    "reports" -> {
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Text("قريباً", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                        }
+                    }
                     "activity" -> ActivityScreen(onBack = { navigate("dashboard") })
                     "fxAccounts" -> FxAccountsScreen(onBack = { navigate("dashboard") })
                     "sales" -> SalesScreen(onBack = { navigate("dashboard") })

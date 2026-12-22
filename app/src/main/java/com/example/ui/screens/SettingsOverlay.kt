@@ -200,7 +200,7 @@ fun SettingsSubPageScreen(
                     out.write(json.toByteArray(Charsets.UTF_8))
                 }
                 StoreRepository.update { st ->
-                    st.backupHistory.add(0, BackupEntry(nowLabel(), json.length, "نسخة احتياطية JSON"))
+                    st.backupHistory.add(0, BackupEntry(nowLabel(), json.length.toLong(), "نسخة احتياطية JSON"))
                 }
                 StoreRepository.showToast("تم حفظ النسخة الاحتياطية بنجاح")
             }.onFailure {

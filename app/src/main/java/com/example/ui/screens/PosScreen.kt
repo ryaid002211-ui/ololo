@@ -351,7 +351,7 @@ fun PosScreen(
                         StoreRepository.update { st ->
                             val lines = cart.mapNotNull { entry ->
                                 val item = st.items.find { it.id == entry.itemId } ?: return@mapNotNull null
-                                val lots = StoreRepository.consumePurchaseLots(st, item.id, selectedDayId, entry.qty)
+                                val lots = StoreRepository.consumePurchaseLots(st, item.id, selectedDayId, entry.qty).toMutableList()
                                 item.stock[selectedDayId] = round2((item.stock[selectedDayId] ?: 0.0) - entry.qty)
                                 StoreRepository.addMovement(st, "بيع", item.id, selectedDayId, 0.0, entry.qty, invId)
                                 SaleLine(item.id, item.name, entry.qty, item.price, item.cost, round2(item.price * entry.qty), lots)
@@ -364,7 +364,6 @@ fun PosScreen(
                                 customerId = cust?.id ?: 0L,
                                 customer = cust?.name ?: "",
                                 warehouse = selectedDayId,
-                                items = lines,
                                 subtotal = subtotal,
                                 discount = discount,
                                 total = grandTotal,
@@ -374,7 +373,9 @@ fun PosScreen(
                                 profit = round2(grandTotal - costTotal),
                                 paidCurrency = if (payType != "credit") paidCurrency else "",
                                 paidUnits = if (payType != "credit" && isForeign) paidInput else 0.0,
-                                paidRate = effRate
+                                paidRate = effRate,
+                                status = if (appliedDue > 0.0) "معلق" else "مسدد",
+                                items = lines.toMutableList()
                             )
                             st.sales.add(sale)
                             if (cust != null) {

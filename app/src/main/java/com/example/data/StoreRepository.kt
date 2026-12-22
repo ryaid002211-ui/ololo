@@ -49,11 +49,31 @@ object StoreRepository {
             try {
                 val raw = file.readText(Charsets.UTF_8)
                 val loaded = YafaceJsonCodec.decode(raw)
-                val cleaned = removeDefaultCashCustomer(loaded)
+                val cleaned1 = removeDefaultCashCustomer(loaded)
+
+                val defaultFolderIds = setOf("cus-general", "sup-general", "eo-general", "ro-general")
+                val defaultFolderNames = setOf("العملاء", "الموردون", "العمال والمواد", "اجارات الخرج")
+
+                fun cleanFolders(folders: MutableList<Folder>, accounts: List<Account>): Boolean {
+                    val initialSize = folders.size
+                    folders.removeIf { f ->
+                        val isBlankGhost = f.id.isBlank() && f.name.isBlank()
+                        val isDefault = f.id in defaultFolderIds || f.name in defaultFolderNames
+                        (isBlankGhost || isDefault) && accounts.none { it.folderId == f.id }
+                    }
+                    return folders.size < initialSize
+                }
+
+                val c1 = cleanFolders(loaded.customerFolders, loaded.customers)
+                val c2 = cleanFolders(loaded.supplierFolders, loaded.suppliers)
+                val c3 = cleanFolders(loaded.expenseOwnerFolders, loaded.expenseOwners)
+                val c4 = cleanFolders(loaded.rentOwnerFolders, loaded.rentOwners)
+
                 _store.value = loaded
-                if (cleaned) saveToDisk(loaded)
+                if (cleaned1 || c1 || c2 || c3 || c4) saveToDisk(loaded)
             } catch (_: Exception) {
                 _store.value = createSeedStore()
+                saveToDisk(_store.value)
             }
         } else {
             _store.value = createSeedStore()
@@ -784,7 +804,7 @@ object StoreRepository {
             } else {
                 targetLine.qty = newQty!!
                 targetLine.total = newLineTotal
-                targetLine.lotAllocations = consumePurchaseLots(st, targetLine.itemId, w, newQty)
+                targetLine.lotAllocations = consumePurchaseLots(st, targetLine.itemId, w, newQty).toMutableList()
             }
             val newDue = round2(newTotal - (targetSale.paid - refund))
             val dueDelta = round2(newDue - targetSale.due)
@@ -963,9 +983,6 @@ object StoreRepository {
         val cur = _store.value
         if (accountList(cur, kind).any { it.folderId == folderId }) {
             return "انقل حسابات المجلد أو احذفها أولاً"
-        }
-        if (folderList(cur, kind).size <= 1) {
-            return "يجب الإبقاء على مجلد واحد على الأقل"
         }
         update { st ->
             folderList(st, kind).removeAll { it.id == folderId }
@@ -1432,7 +1449,7 @@ object StoreRepository {
         if (buy < 0.0) return "أدخل سعر الشراء"
         update { st ->
             val c = st.customers.find { it.id == customerId } ?: return@update
-            c.dayInvoices.add(DayInvoice("BI-${System.currentTimeMillis()}", date, qty, buy, exp.coerceAtLeast(0.0)))
+            c.dayInvoices.add(DayInvoice(date, qty, buy, exp.coerceAtLeast(0.0)))
         }
         return null
     }

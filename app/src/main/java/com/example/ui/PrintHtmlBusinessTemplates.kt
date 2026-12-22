@@ -244,7 +244,7 @@ object PrintHtmlBusinessTemplates {
 <table class="print-table trf-kv">
 <tbody>
 <tr><td class="lbl">سعر السعودي القديم</td><td>${qty(r.transfer.oldPrice)}</td><td class="lbl">سعر شراء السعودي جديد</td><td>${qty(r.transfer.newPrice)}</td></tr>
-<tr><td class="lbl">خرج إيجار رداع جديد</td><td>${qty(r.transfer.rentRada)}</td><td class="lbl">خرج إيجار شحن جديد</td><td>${qty(r.transfer.rentShip)}</td></tr>
+<tr><td class="lbl">خرج إيجار رداع جديد</td><td>${qty(r.transfer.rentRada)}</td><td class="lbl">خرج إيجار القهوه جديد</td><td>${qty(r.transfer.rentShip)}</td></tr>
 <tr><td class="lbl">بيع الأسبوع المفصل</td><td colspan="3"><strong>${esc(money(store, r.transfer.weeklySale))}</strong></td></tr>
 </tbody>
 </table>
@@ -255,7 +255,7 @@ object PrintHtmlBusinessTemplates {
 <tr><td class="lbl">مبلغ الشراء القديم</td><td><strong>${esc(money(store, r.oldTotal))}</strong></td></tr>
 <tr><td class="lbl">معامل الصرف</td><td><strong>${qty(r.exchange)}</strong></td></tr>
 <tr><td class="lbl">إجمالي الشراء الجديد</td><td><strong>${esc(money(store, r.newTotal))}</strong></td></tr>
-<tr><td class="lbl">إجمالي المصروفات (الشراء الجديد + الرداع + الشحن)</td><td><strong>${esc(money(store, r.totalExpenses))}</strong></td></tr>
+<tr><td class="lbl">إجمالي المصروفات (الشراء الجديد + الرداع + القهوه)</td><td><strong>${esc(money(store, r.totalExpenses))}</strong></td></tr>
 <tr><td class="lbl">الفارق (البيع الأسبوعي − المصروفات)</td><td><strong>${esc(money(store, r.diff))}</strong></td></tr>
 <tr><td class="lbl">النتيجة</td><td><strong>${esc(r.label)}</strong></td></tr>
 </tbody>

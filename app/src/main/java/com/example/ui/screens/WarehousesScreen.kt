@@ -636,7 +636,7 @@ fun ItemsScreen(onBack: () -> Unit) {
                 Button(onClick = {
                     if (name.isBlank()) return@Button
                     StoreRepository.update { st ->
-                        st.itemGroups.add(ItemGroup("grp-${System.currentTimeMillis()}", name.trim(), unit))
+                        st.itemGroups.add(ItemGroup(System.currentTimeMillis(), name.trim(), unit))
                     }
                     showAddGroup = false
                     StoreRepository.showToast("تمت إضافة المجموعة")

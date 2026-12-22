@@ -405,60 +405,61 @@ fun AccountsScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(onClick = { showAddAccount = true }, modifier = Modifier.weight(1f)) {
-                                Text("＋ حساب", fontSize = 12.sp)
-                            }
-                            OutlinedButton(onClick = { showAddFolder = true }, modifier = Modifier.weight(1f)) {
-                                Text("📁 مجلد جديد", fontSize = 11.sp)
-                            }
-                            OutlinedButton(onClick = { onOpenRemit(if (kind == "expenseOwner") "expense" else kind) }, modifier = Modifier.weight(1f)) {
-                                Text("حوالة", fontSize = 12.sp)
-                            }
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             SummaryStatCard("عليكم", StoreRepository.fmt(totalDebit), RedDanger, Modifier.weight(1f))
                             SummaryStatCard("لكم", StoreRepository.fmt(totalCredit), GreenSuccess, Modifier.weight(1f))
                             SummaryStatCard("الصافي", StoreRepository.fmt(totalBalance), MaterialTheme.colorScheme.primary, Modifier.weight(1f))
                         }
-                        LazyVerticalGrid(
-                            columns = GridCells.Fixed(2),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
-                            contentPadding = PaddingValues(bottom = 84.dp)
-                        ) {
-                            items(folders, key = { it.id }) { folder ->
-                                val cnt = accounts.count { it.folderId == folder.id }
-                                Surface(
-                                    modifier = Modifier
-                                        .heightIn(min = 120.dp)
-                                        .combinedClickable(
-                                            onClick = { selectedFolderId = folder.id },
-                                            onLongClick = {
-                                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                                lpFolder = folder
-                                            }
-                                        ),
-                                    shape = MaterialTheme.shapes.medium,
-                                    color = MaterialTheme.colorScheme.surface,
-                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                                    shadowElevation = 2.dp
-                                ) {
-                                    Column(
-                                        modifier = Modifier.fillMaxWidth().padding(14.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                        if (folders.isEmpty()) {
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth()
+                                    .padding(bottom = 84.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                EmptyPlaceholder("📁", "لا توجد مجلدات حسابات", "اضغط زر ＋ لإضافة مجلد جديد")
+                            }
+                        } else {
+                            LazyVerticalGrid(
+                                columns = GridCells.Fixed(2),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                                contentPadding = PaddingValues(bottom = 84.dp)
+                            ) {
+                                items(folders, key = { it.id }) { folder ->
+                                    val cnt = accounts.count { it.folderId == folder.id }
+                                    Surface(
+                                        modifier = Modifier
+                                            .heightIn(min = 120.dp)
+                                            .combinedClickable(
+                                                onClick = { selectedFolderId = folder.id },
+                                                onLongClick = {
+                                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                                    lpFolder = folder
+                                                }
+                                            ),
+                                        shape = MaterialTheme.shapes.medium,
+                                        color = MaterialTheme.colorScheme.surface,
+                                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                        shadowElevation = 2.dp
                                     ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(48.dp)
-                                                .clip(RoundedCornerShape(14.dp))
-                                                .background(MaterialTheme.colorScheme.primaryContainer),
-                                            contentAlignment = Alignment.Center
+                                        Column(
+                                            modifier = Modifier.fillMaxWidth().padding(14.dp),
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                            verticalArrangement = Arrangement.spacedBy(6.dp)
                                         ) {
-                                            Text("📁", fontSize = 24.sp)
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(48.dp)
+                                                    .clip(RoundedCornerShape(14.dp))
+                                                    .background(MaterialTheme.colorScheme.primaryContainer),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Text("📁", fontSize = 24.sp)
+                                            }
+                                            Text(folder.name, fontWeight = FontWeight.Bold, fontSize = 14.sp, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurface)
+                                            Text("$cnt حساب", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         }
-                                        Text(folder.name, fontWeight = FontWeight.Bold, fontSize = 14.sp, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurface)
-                                        Text("$cnt حساب", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                 }
                             }
@@ -469,7 +470,13 @@ fun AccountsScreen(
 
             // Floating '+' FAB unified with active app theme
             FloatingActionButton(
-                onClick = { showAddAccount = true },
+                onClick = {
+                    if (selectedFolder != null) {
+                        showAddAccount = true
+                    } else {
+                        showAddFolder = true
+                    }
+                },
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(18.dp)
@@ -478,7 +485,11 @@ fun AccountsScreen(
                 contentColor = Color.White,
                 shape = RoundedCornerShape(16.dp)
             ) {
-                Icon(Icons.Default.Add, contentDescription = "إضافة حساب", modifier = Modifier.size(28.dp))
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = if (selectedFolder != null) "إضافة حساب" else "إضافة مجلد",
+                    modifier = Modifier.size(28.dp)
+                )
             }
         }
     }
@@ -645,7 +656,11 @@ fun AccountsScreen(
                         editingAccount = null
                         StoreRepository.showToast("تم تعديل الحساب")
                     } else {
-                        val targetFolder = selectedFolderId ?: folders.first().id
+                        val targetFolder = selectedFolderId ?: folders.firstOrNull()?.id
+                        if (targetFolder.isNullOrBlank()) {
+                            StoreRepository.showToast("أضف مجلداً أولاً")
+                            return@Button
+                        }
                         val op = opening.toDoubleOrNull() ?: 0.0
                         StoreRepository.update { st ->
                             val acc = Account(
@@ -744,7 +759,7 @@ fun AccountsScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     YafaceDropdown("المجموعة (الأيام)", store.dayGroups, selectedGroup, { it.name }, { selectedGroup = it })
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        FilterChip(selected = rentType == "ship", onClick = { rentType = "ship" }, label = { Text("خرج شحن") })
+                        FilterChip(selected = rentType == "ship", onClick = { rentType = "ship" }, label = { Text("خرج القهوه") })
                         FilterChip(selected = rentType == "rada", onClick = { rentType = "rada" }, label = { Text("خرج رداع") })
                     }
                     OutlinedTextField(value = totalStr, onValueChange = { totalStr = it.toEnglishDigits() }, label = { Text("المبلغ الكلي للخرج") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
@@ -780,7 +795,7 @@ fun AccountsScreen(
                         val acc = st.rentOwners.find { it.id == selectedAccount.id } ?: return@update
                         acc.balance = round2(acc.balance + total)
                         acc.transactions.add(
-                            AccountTxn("RE-${System.currentTimeMillis()}", todayIso(), if (rentType == "rada") "خرج رداع" else "خرج شحن", note, total, 0.0, acc.balance, groupId = g.id, field = rentType)
+                            AccountTxn("RE-${System.currentTimeMillis()}", todayIso(), if (rentType == "rada") "خرج رداع" else "خرج القهوه", note, total, 0.0, acc.balance, groupId = g.id, field = rentType)
                         )
                     }
                     showRentDistribute = false

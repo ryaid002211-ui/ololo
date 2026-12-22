@@ -47,10 +47,10 @@ fun createSeedStore(): YafaceStore = YafaceStore(
     warehouses = mutableListOf(),
     items = mutableListOf(),
     itemGroups = mutableListOf(),
-    customerFolders = mutableListOf(Folder("cus-general", "العملاء")),
-    supplierFolders = mutableListOf(Folder("sup-general", "الموردون")),
-    expenseOwnerFolders = mutableListOf(Folder("eo-general", "العمال والمواد")),
-    rentOwnerFolders = mutableListOf(Folder("ro-general", "اجارات الخرج")),
+    customerFolders = mutableListOf(),
+    supplierFolders = mutableListOf(),
+    expenseOwnerFolders = mutableListOf(),
+    rentOwnerFolders = mutableListOf(),
     customers = mutableListOf(),
     suppliers = mutableListOf(),
     expenseOwners = mutableListOf(),
@@ -137,8 +137,8 @@ data class CurrencyItem(
 data class DayGroup(
     var id: String,
     var name: String,
-    var start: String,
-    var end: String,
+    var start: String = "",
+    var end: String = "",
     var accountIds: MutableList<String> = mutableListOf()
 )
 
@@ -201,7 +201,7 @@ data class Account(
     var verifiedAt: String = "",
     var transactions: MutableList<AccountTxn> = mutableListOf(),
     var transfers: MutableMap<String, BranchTransfer> = mutableMapOf(),
-    var dayInvoices: MutableMap<String, DayInvoice> = mutableMapOf(),
+    var dayInvoices: MutableList<DayInvoice> = mutableListOf(),
     var postedBranch: MutableMap<String, Boolean> = mutableMapOf()
 )
 

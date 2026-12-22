@@ -332,7 +332,7 @@ fun ExpensesScreen(
                     if (name.isBlank()) return@Button
                     StoreRepository.update { st ->
                         if (st.expenseAccounts.none { it.name == name.trim() }) {
-                            st.expenseAccounts.add(ExpenseAccount(System.currentTimeMillis(), name.trim(), null))
+                            st.expenseAccounts.add(ExpenseAccount(System.currentTimeMillis(), name.trim(), ""))
                         }
                     }
                     showAddAcc = false

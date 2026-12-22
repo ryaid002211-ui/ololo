@@ -871,7 +871,7 @@ private fun BranchTransferDetail(
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         DecimalInputField("خرج إيجار رداع جديد", rentRadaStr, { rentRadaStr = it }, Modifier.weight(1f))
-                        DecimalInputField("خرج إيجار شحن جديد", rentShipStr, { rentShipStr = it }, Modifier.weight(1f))
+                        DecimalInputField("خرج إيجار القهوه جديد", rentShipStr, { rentShipStr = it }, Modifier.weight(1f))
                     }
                     DecimalInputField(
                         "بيع الأسبوع المفصل (إجمالي البيع الأسبوعي)",
@@ -913,7 +913,7 @@ private fun BranchTransferDetail(
                         FinalResultRow("مبلغ الشراء القديم", money(result.oldTotal))
                         FinalResultRow("معامل الصرف", result.exchange.toString())
                         FinalResultRow("إجمالي الشراء الجديد", money(result.newTotal))
-                        FinalResultRow("إجمالي المصروفات (الشراء الجديد + الرداع + الشحن)", money(result.totalExpenses))
+                        FinalResultRow("إجمالي المصروفات (الشراء الجديد + الرداع + القهوه)", money(result.totalExpenses))
                         FinalResultRow(
                             "الفارق (البيع الأسبوعي − المصروفات)",
                             money(result.diff),
